@@ -1,5 +1,3 @@
-
-
 class Budget {
     int income;
     int needs;
