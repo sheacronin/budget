@@ -1,76 +1,76 @@
+import java.util.ArrayList;
+import java.util.List;
+
 class Budget {
     int income;
-    int needs;
-    int wants;
-    int savings;
+    // TO DO : probably use an ArrayList instead
+    BudgetCategory[] categories;
 
     public Budget(int monthlyIncome) {
         income = monthlyIncome;
-        needs = (int) (income * .5);
-        wants = (int) (income * .3);
-        savings = (int) (income * .2);
+        categories = new BudgetCategory[] {
+            new BudgetCategory("needs", (int) (income *.5)),
+            new BudgetCategory("wants" ,(int) (income * .3)),
+            new BudgetCategory("savings", (int) (income *.2))
+        };
     }
 
-    void showFunds() {
-        IO.println("\n----- TOTAL REMAINING: $" + totalRemainingFunds() + " ----- ");
-        IO.println("NEEDS: $" + needs);
-        IO.println("WANTS: $" + wants);
-        IO.println("SAVINGS: $" + savings + "\n");
+    void spend(Expense expense) {
+        var category = this.categories[expense.categoryIndex];
+        category.spend(expense.cost);
     }
 
-    void spendWants(int amt) {
-        wants -= amt;
+//     int totalRemainingFunds() {
+//         return needs + wants + savings;
+//     }
+}
+
+class BudgetCategory {
+    String name;
+    int total;
+    int current;
+
+    public BudgetCategory(String name, int total) {
+        this.name = name;
+        this.total = total;
+        this.current = total;
     }
 
-    void spendNeeds(int amt) {
-        needs -= amt;
+    public int spend(int amt) {
+        current -= amt;
+        this.showStatus();
+        return current;
+    } 
+
+    private void showStatus() {
+        IO.println("\n----- " + this.name.toUpperCase() + " BUDGET STATUS ----- ");
+        IO.println("STARTED WITH: $" + this.total);
+        IO.println("REMAINING: $" + this.current);
+        IO.println("PERCENT REMAINING: " + this.remainingPercent() + "% \n");
     }
 
-    void spendSavings(int amt) {
-        savings -= amt;
+    // TO DO : could move this to utilities to apply to total budget or categories
+    private int remainingPercent() {
+        return Math.round(((float) this.current / this.total) * 100);
     }
+}
 
-    void needsStatus() {
-        IO.println(remainingPercent(needs, needsBudget()) + "%");
-    }
+class Expense {
+    String name;
+    int cost;
+    int categoryIndex;
 
-    void wantsStatus() {
-        IO.println(remainingPercent(wants, wantsBudget()) + "%");
-    }
-
-    void savingsStatus() {
-        IO.println(remainingPercent(savings, savingsBudget()) + "%");
-    }
-
-    int totalRemainingFunds() {
-        return needs + wants + savings;
-    }
-
-    int remainingPercent(int current, float total) {
-        return Math.round((current / total) * 100);
-    }
-
-    float needsBudget() {
-        return (float) (income * .5);
-    }
-
-    float wantsBudget() {
-        return (float) (income * .3);
-    }
-
-    float savingsBudget() {
-        return (float) (income * .2);
+    public Expense(String name, int cost, int categoryIndex) {
+        this.name = name;
+        this.cost = cost;
+        this.categoryIndex = categoryIndex;
     }
 }
 
 void main() {
-    var budget = new Budget(1000);
-    budget.showFunds();
-
-    int costOfPizza = 20;
-    IO.println("Buying a pizza for $" + costOfPizza);
-    budget.spendWants(costOfPizza);
-
-    budget.showFunds();
-    budget.wantsStatus();
+    var monthlyIncome = 1000;
+    var budget = new Budget(monthlyIncome);
+    var pizza = new Expense("pizza", 20, 1);
+    IO.println("Buying a pizza for $" + pizza.cost);
+    budget.spend(pizza);
 }
